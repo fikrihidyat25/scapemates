@@ -11,7 +11,55 @@ const navigation = [
   { label: 'Tentang', href: '#tentang' },
   { label: 'Koleksi', href: '#koleksi' },
   { label: 'Artikel', href: '#artikel' },
+  { label: 'Kontak & Alamat', href: '#kontak' },
 ]
+
+const contact = {
+  whatsapp: '', // Nomor dengan kode negara, misalnya 62 untuk Indonesia.
+  email: '',
+  address: '',
+  mapsUrl: '',
+}
+
+function ContactSection() {
+  const phone = contact.whatsapp.replace(/\D/g, '')
+  const linkStyle = 'underline underline-offset-4 hover:text-brand-green'
+
+  return (
+    <section id="kontak" aria-labelledby="contact-title" className={`${container} py-14 lg:py-20`}>
+      <h2 id="contact-title" className={`${heading} text-brand-green`}>Kontak &amp; Alamat</h2>
+      <address className="mt-8 border-t border-stone-200 pt-8 not-italic">
+        <dl className="grid gap-7 break-words md:grid-cols-[1fr_1fr_1.5fr]">
+          <div>
+            <dt className="mb-2 font-semibold text-brand-green">WhatsApp</dt>
+            <dd>
+              {phone ? (
+                <a className={linkStyle} href={`https://wa.me/${phone}`}>{contact.whatsapp}</a>
+              ) : '+62 8xx xxxx xxxx'}
+            </dd>
+          </div>
+          <div>
+            <dt className="mb-2 font-semibold text-brand-green">Email</dt>
+            <dd>
+              {contact.email ? (
+                <a className={linkStyle} href={`mailto:${contact.email}`}>{contact.email}</a>
+              ) : 'lorem@example.com'}
+            </dd>
+          </div>
+          <div>
+            <dt className="mb-2 font-semibold text-brand-green">Alamat kantor</dt>
+            <dd>
+              <p className="whitespace-pre-line">{contact.address || 'Jl. Lorem Ipsum No. XX, Dolor Sit Amet, Indonesia'}</p>
+              {contact.mapsUrl && (
+                <a className={`mt-3 inline-block ${linkStyle}`} href={contact.mapsUrl}>Buka di Google Maps</a>
+              )}
+            </dd>
+          </div>
+        </dl>
+      </address>
+    </section>
+  )
+}
 
 const mediaStories = [
   { title: 'Duis aute irure', surface: 'bg-brand-green/15' },
@@ -229,6 +277,7 @@ export default function App() {
             <MediaPlaceholder className="aspect-video bg-white/15" />
           </div>
         </section>
+        <ContactSection />
       </main>
 
       <footer className="bg-brand-paper">
