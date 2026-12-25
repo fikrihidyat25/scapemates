@@ -4,4 +4,22 @@
   --color-brand-green: #0E6D3F;
   --color-brand-orange: #D18434;
   --color-brand-red: #FF3131;
+  --color-brand-paper: #FAF8F3;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 4.5rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
 }

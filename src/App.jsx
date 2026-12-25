@@ -1,17 +1,255 @@
+import { useRef, useState } from 'react'
+import logo from './assets/scape-mates-logo.png'
+
+const container = 'mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12'
+const heading = 'font-serif text-4xl leading-none tracking-tight sm:text-5xl lg:text-6xl'
+const bodyCopy = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.'
+const shortCopy = 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.'
+
+const navigation = [
+  { label: 'Beranda', href: '#beranda' },
+  { label: 'Tentang', href: '#tentang' },
+  { label: 'Koleksi', href: '#koleksi' },
+  { label: 'Artikel', href: '#artikel' },
+]
+
+const mediaStories = [
+  { title: 'Duis aute irure', surface: 'bg-brand-green/15' },
+  { title: 'Excepteur sint', surface: 'bg-brand-orange/25' },
+]
+
+const collectionPages = [
+  [
+    { title: 'Lorem ipsum', surface: 'bg-brand-orange/25' },
+    { title: 'Dolor sit amet', surface: 'bg-brand-green/15' },
+    { title: 'Consectetur elit', surface: 'bg-brand-red/10' },
+  ],
+  [
+    { title: 'Sed do eiusmod', surface: 'bg-brand-green/15' },
+    { title: 'Tempor incididunt', surface: 'bg-brand-red/10' },
+    { title: 'Magna aliqua', surface: 'bg-brand-orange/25' },
+  ],
+]
+
+function BrandLink() {
+  return (
+    <a href="#beranda" className="inline-flex items-center gap-3 font-semibold tracking-tight">
+      <span className="relative size-11 shrink-0 overflow-hidden rounded-sm bg-white">
+        <img
+          src={logo}
+          alt=""
+          width={1600}
+          height={1600}
+          className="absolute -top-[30px] -left-[42px] w-32 max-w-none"
+        />
+      </span>
+      <span>Scape Mates</span>
+    </a>
+  )
+}
+
+function Header() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuButton = useRef(null)
+
+  function handleEscape(event) {
+    if (event.key === 'Escape' && menuOpen) {
+      setMenuOpen(false)
+      menuButton.current?.focus()
+    }
+  }
+
+  return (
+    <header className="sticky top-0 z-10 border-b border-stone-200 bg-brand-paper" onKeyDown={handleEscape}>
+      <div className={`${container} flex min-h-18 flex-wrap items-center justify-between gap-x-6`}>
+        <BrandLink />
+        <button
+          ref={menuButton}
+          type="button"
+          aria-expanded={menuOpen}
+          aria-controls="main-nav"
+          onClick={() => setMenuOpen((open) => !open)}
+          className="min-h-11 cursor-pointer border border-stone-300 px-4 text-sm font-semibold md:hidden"
+        >
+          {menuOpen ? 'Tutup menu' : 'Menu'}
+        </button>
+        <nav
+          id="main-nav"
+          aria-label="Navigasi utama"
+          className={`${menuOpen ? 'block' : 'hidden'} w-full border-t border-stone-200 md:block md:w-auto md:border-0`}
+        >
+          <ul className="flex flex-col py-2 md:flex-row md:items-center md:gap-8 md:py-0">
+            {navigation.map(({ href, label }) => (
+              <li key={href}>
+                <a
+                  href={href}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex min-h-11 items-center text-sm font-medium hover:text-brand-green hover:underline hover:underline-offset-4"
+                >
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+  )
+}
+
+function MediaPlaceholder({ className }) {
+  return <div aria-hidden="true" className={className} />
+}
+
+function Collection() {
+  const [page, setPage] = useState(0)
+  const lastPage = collectionPages.length - 1
+  const controlClass = 'grid size-11 cursor-pointer place-items-center rounded-full border border-brand-green text-xl text-brand-green motion-safe:transition-colors enabled:hover:bg-brand-green enabled:hover:text-white disabled:cursor-default disabled:opacity-40'
+
+  return (
+    <section id="koleksi" aria-labelledby="collection-title" className="bg-brand-paper py-16 lg:py-24">
+      <div className={container}>
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
+          <h2 id="collection-title" lang="la" className={`${heading} text-brand-green`}>Amet consectetur.</h2>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              aria-label="Halaman koleksi sebelumnya"
+              aria-controls="collection-items"
+              disabled={page === 0}
+              onClick={() => setPage(page - 1)}
+              className={controlClass}
+            >
+              <span aria-hidden="true">←</span>
+            </button>
+            <p className="min-w-12 text-center text-sm tabular-nums" aria-live="polite">
+              <span className="sr-only">Halaman </span>{page + 1} / {collectionPages.length}
+            </p>
+            <button
+              type="button"
+              aria-label="Halaman koleksi berikutnya"
+              aria-controls="collection-items"
+              disabled={page === lastPage}
+              onClick={() => setPage(page + 1)}
+              className={controlClass}
+            >
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+        <ul id="collection-items" className="grid gap-5 sm:grid-cols-3">
+          {collectionPages[page].map(({ title, surface }) => (
+            <li key={title} className="border-b border-stone-300 pb-4">
+              <MediaPlaceholder className={`aspect-[4/3] sm:aspect-[4/5] ${surface}`} />
+              <h3 lang="la" className="mt-4 font-serif text-2xl">{title}</h3>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
 export default function App() {
   return (
-    <main className="mx-auto max-w-3xl px-6 py-16">
-      <h1 className="text-4xl font-semibold text-brand-green">Kakhayana</h1>
-      <section aria-labelledby="palette-heading" className="mt-8">
-        <h2 id="palette-heading" className="text-lg font-semibold">
-          Palet warna
-        </h2>
-        <ul className="mt-3 grid gap-4 sm:grid-cols-3">
-          <li className="rounded-lg bg-brand-green p-4 font-mono text-white">#0E6D3F</li>
-          <li className="rounded-lg bg-brand-orange p-4 font-mono text-black">#D18434</li>
-          <li className="rounded-lg bg-brand-red p-4 font-mono text-black">#FF3131</li>
-        </ul>
-      </section>
-    </main>
+    <div id="beranda" className="bg-white text-stone-900">
+      <a
+        href="#konten"
+        className="sr-only z-20 bg-white px-4 py-3 text-brand-green focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      >
+        Lewati ke konten
+      </a>
+      <Header />
+
+      <main id="konten">
+        <section aria-labelledby="hero-title" className="bg-brand-green text-white">
+          <div className={`${container} grid gap-8 py-12 md:grid-cols-2 md:items-center lg:gap-16 lg:py-16`}>
+            <div className="py-4">
+              <h1
+                id="hero-title"
+                lang="la"
+                className="font-serif text-[clamp(2.5rem,6vw,5.25rem)] leading-[0.96] tracking-tight"
+              >
+                Lorem ipsum<br />dolor sit amet.
+              </h1>
+              <p lang="la" className="mt-7 max-w-sm text-base leading-relaxed text-white/90 sm:text-lg">
+                {bodyCopy}
+              </p>
+              <a href="#tentang" className="mt-8 inline-flex min-h-12 items-center gap-5 bg-brand-orange px-5 text-sm font-semibold text-black motion-safe:transition-colors hover:bg-white">
+                Baca selengkapnya <span aria-hidden="true">↓</span>
+              </a>
+            </div>
+            <MediaPlaceholder className="aspect-[5/4] w-full bg-white/15 md:aspect-[4/5] lg:aspect-[5/4]" />
+          </div>
+        </section>
+
+        <section id="tentang" aria-labelledby="about-title" className="bg-brand-paper">
+          <div className={`${container} grid gap-6 py-12 md:grid-cols-2 md:items-center lg:gap-16 lg:py-16`}>
+            <h2 id="about-title" lang="la" className={`${heading} text-brand-green`}>Adipiscing elit.</h2>
+            <p lang="la" className="max-w-prose text-base leading-relaxed text-stone-700 sm:text-lg">
+              {bodyCopy} {shortCopy}
+            </p>
+          </div>
+        </section>
+
+        <div className={`${container} space-y-10 py-14 lg:space-y-14 lg:py-20`}>
+          <MediaPlaceholder className="aspect-[16/8] bg-brand-green/10 md:aspect-[16/5]" />
+          <div className="grid gap-6 sm:grid-cols-2 sm:gap-8">
+            {mediaStories.map(({ title, surface }) => (
+              <figure key={title}>
+                <MediaPlaceholder className={`aspect-video ${surface}`} />
+                <figcaption lang="la" className="mt-4 font-serif text-2xl text-brand-green sm:text-3xl">
+                  {title}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+
+        <Collection />
+
+        <article id="artikel" aria-labelledby="article-title" className={`${container} grid gap-8 py-16 md:grid-cols-2 md:items-center lg:gap-16 lg:py-24`}>
+          <MediaPlaceholder className="aspect-[5/4] bg-brand-orange/20" />
+          <div lang="la">
+            <h2 id="article-title" className={`${heading} text-brand-green`}>Ut enim ad minim veniam.</h2>
+            <p className="mt-6 max-w-prose leading-relaxed text-stone-700">{shortCopy}</p>
+            <p className="mt-4 max-w-prose leading-relaxed text-stone-700">{bodyCopy}</p>
+          </div>
+        </article>
+
+        <section aria-labelledby="closing-title" className="bg-brand-green text-white">
+          <div className={`${container} grid gap-8 py-12 md:grid-cols-2 md:items-center lg:gap-16 lg:py-16`}>
+            <div>
+              <h2 id="closing-title" lang="la" className={heading}>Magna aliqua.</h2>
+              <p lang="la" className="mt-5 max-w-md leading-relaxed text-white/90">{shortCopy}</p>
+              <a href="#koleksi" className="mt-7 inline-flex min-h-12 items-center gap-5 border border-white px-5 text-sm font-semibold motion-safe:transition-colors hover:bg-white hover:text-brand-green">
+                Lihat koleksi <span aria-hidden="true">↑</span>
+              </a>
+            </div>
+            <MediaPlaceholder className="aspect-video bg-white/15" />
+          </div>
+        </section>
+      </main>
+
+      <footer className="bg-brand-paper">
+        <div className={`${container} flex flex-col gap-8 py-10 sm:flex-row sm:justify-between sm:gap-12`}>
+          <div>
+            <BrandLink />
+            <p lang="la" className="mt-4 max-w-sm text-sm leading-relaxed text-stone-700">{bodyCopy}</p>
+          </div>
+          <nav aria-label="Navigasi footer">
+            <ul className="grid grid-cols-2 gap-x-8 gap-y-1 sm:gap-x-10">
+              {navigation.map(({ href, label }) => (
+                <li key={href}>
+                  <a href={href} className="inline-flex min-h-11 items-center text-sm font-medium hover:text-brand-green hover:underline hover:underline-offset-4">
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </footer>
+    </div>
   )
 }
