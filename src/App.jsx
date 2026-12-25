@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
 import logo from './assets/scape-mates-logo.png'
 
-const container = 'mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12'
-const heading = 'font-serif text-4xl leading-none tracking-tight sm:text-5xl lg:text-6xl'
+const container = 'mx-auto w-full max-w-7xl px-[clamp(1rem,5vw,3rem)]'
+const heading = 'font-serif text-[clamp(2rem,5vw,3.75rem)] leading-tight tracking-tight text-balance'
 const bodyCopy = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.'
 const shortCopy = 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.'
 
@@ -29,7 +29,7 @@ function ContactSection() {
     <section id="kontak" aria-labelledby="contact-title" className={`${container} py-14 lg:py-20`}>
       <h2 id="contact-title" className={`${heading} text-brand-green`}>Kontak &amp; Alamat</h2>
       <address className="mt-8 border-t border-stone-200 pt-8 not-italic">
-        <dl className="grid gap-7 break-words md:grid-cols-[1fr_1fr_1.5fr]">
+        <dl className="grid gap-7 wrap-anywhere sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.5fr]">
           <div>
             <dt className="mb-2 font-semibold text-brand-green">WhatsApp</dt>
             <dd>
@@ -46,7 +46,7 @@ function ContactSection() {
               ) : 'lorem@example.com'}
             </dd>
           </div>
-          <div>
+          <div className="sm:col-span-2 lg:col-span-1">
             <dt className="mb-2 font-semibold text-brand-green">Alamat kantor</dt>
             <dd>
               <p className="whitespace-pre-line">{contact.address || 'Jl. Lorem Ipsum No. XX, Dolor Sit Amet, Indonesia'}</p>
@@ -79,16 +79,16 @@ const collectionPages = [
   ],
 ]
 
-function BrandLink() {
+function BrandLink({ onClick }) {
   return (
-    <a href="#beranda" className="inline-flex items-center gap-3 font-semibold tracking-tight">
+    <a href="#beranda" onClick={onClick} className="inline-flex items-center gap-2 font-semibold tracking-tight sm:gap-3">
       <span className="relative size-11 shrink-0 overflow-hidden rounded-sm bg-white">
         <img
           src={logo}
           alt=""
           width={1600}
           height={1600}
-          className="absolute -top-[30px] -left-[42px] w-32 max-w-none"
+          className="absolute -top-[1.875rem] -left-[2.625rem] w-32 max-w-none"
         />
       </span>
       <span>Scape Mates</span>
@@ -109,24 +109,24 @@ function Header() {
 
   return (
     <header className="sticky top-0 z-10 border-b border-stone-200 bg-brand-paper" onKeyDown={handleEscape}>
-      <div className={`${container} flex min-h-18 flex-wrap items-center justify-between gap-x-6`}>
-        <BrandLink />
+      <div className={`${container} flex min-h-18 items-center justify-between gap-2`}>
+        <BrandLink onClick={() => setMenuOpen(false)} />
         <button
           ref={menuButton}
           type="button"
           aria-expanded={menuOpen}
           aria-controls="main-nav"
           onClick={() => setMenuOpen((open) => !open)}
-          className="min-h-11 cursor-pointer border border-stone-300 px-4 text-sm font-semibold md:hidden"
+          className="min-h-11 shrink-0 cursor-pointer border border-stone-300 px-3 text-sm font-semibold md:hidden"
         >
-          {menuOpen ? 'Tutup menu' : 'Menu'}
+          {menuOpen ? 'Tutup' : 'Menu'}
         </button>
         <nav
           id="main-nav"
           aria-label="Navigasi utama"
-          className={`${menuOpen ? 'block' : 'hidden'} w-full border-t border-stone-200 md:block md:w-auto md:border-0`}
+          className={`${menuOpen ? 'block' : 'hidden'} absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem-1px)] overflow-y-auto overscroll-contain border-y border-stone-200 bg-brand-paper px-[5vw] md:static md:block md:max-h-none md:overflow-visible md:border-0 md:px-0`}
         >
-          <ul className="flex flex-col py-2 md:flex-row md:items-center md:gap-8 md:py-0">
+          <ul className="flex flex-col py-2 md:flex-row md:items-center md:gap-5 md:py-0 lg:gap-8">
             {navigation.map(({ href, label }) => (
               <li key={href}>
                 <a
@@ -200,7 +200,7 @@ function Collection() {
 
 export default function App() {
   return (
-    <div id="beranda" className="bg-white text-stone-900">
+    <div id="beranda" className="wrap-anywhere bg-white text-stone-900">
       <a
         href="#konten"
         className="sr-only z-20 bg-white px-4 py-3 text-brand-green focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -211,12 +211,12 @@ export default function App() {
 
       <main id="konten">
         <section aria-labelledby="hero-title" className="bg-brand-green text-white">
-          <div className={`${container} grid gap-8 py-12 md:grid-cols-2 md:items-center lg:gap-16 lg:py-16`}>
-            <div className="py-4">
+          <div className={`${container} grid gap-8 py-9 sm:py-12 md:grid-cols-2 md:items-center lg:gap-16 lg:py-16`}>
+            <div>
               <h1
                 id="hero-title"
                 lang="la"
-                className="font-serif text-[clamp(2.5rem,6vw,5.25rem)] leading-[0.96] tracking-tight"
+                className="font-serif text-[clamp(2.25rem,12vw,4rem)] leading-none tracking-tight md:text-[clamp(2.5rem,6vw,5.25rem)]"
               >
                 Lorem ipsum<br />dolor sit amet.
               </h1>
@@ -227,7 +227,7 @@ export default function App() {
                 Baca selengkapnya <span aria-hidden="true">↓</span>
               </a>
             </div>
-            <MediaPlaceholder className="aspect-[5/4] w-full bg-white/15 md:aspect-[4/5] lg:aspect-[5/4]" />
+            <MediaPlaceholder className="aspect-video w-full bg-white/15 md:aspect-[4/5] lg:aspect-[5/4]" />
           </div>
         </section>
 
@@ -281,13 +281,13 @@ export default function App() {
       </main>
 
       <footer className="bg-brand-paper">
-        <div className={`${container} flex flex-col gap-8 py-10 sm:flex-row sm:justify-between sm:gap-12`}>
+        <div className={`${container} grid gap-6 py-10 md:grid-cols-2 md:gap-12`}>
           <div>
             <BrandLink />
             <p lang="la" className="mt-4 max-w-sm text-sm leading-relaxed text-stone-700">{bodyCopy}</p>
           </div>
-          <nav aria-label="Navigasi footer">
-            <ul className="grid grid-cols-2 gap-x-8 gap-y-1 sm:gap-x-10">
+          <nav aria-label="Navigasi footer" className="md:justify-self-end">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-1 sm:gap-x-10">
               {navigation.map(({ href, label }) => (
                 <li key={href}>
                   <a href={href} className="inline-flex min-h-11 items-center text-sm font-medium hover:text-brand-green hover:underline hover:underline-offset-4">
