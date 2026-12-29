@@ -238,6 +238,66 @@ function Collection() {
   )
 }
 
+const orbitImages = Object.values(import.meta.glob(
+  './assets/orbit/*.{jpg,jpeg,png,webp,avif}',
+  { eager: true, import: 'default' },
+))
+
+const orbitSurfaces = [
+  'bg-brand-green/20', 'bg-brand-orange/50', 'bg-white', 'bg-brand-red/25',
+  'bg-brand-green', 'bg-white', 'bg-brand-orange', 'bg-brand-green/25',
+  'bg-white', 'bg-brand-red/35',
+]
+
+function OrbitHero() {
+  const [paused, setPaused] = useState(false)
+
+  return (
+    <section aria-labelledby="hero-title" className="hero relative isolate bg-brand-paper text-brand-green">
+      <div className="orbit-stage mx-auto grid place-items-center">
+        <div className="orbit" aria-hidden="true" data-paused={paused}>
+          {orbitSurfaces.map((surface, index) => (
+            <div
+              key={index}
+              className="orbit-photo"
+              style={{ '--index': index }}
+            >
+              <div className={`size-full ${surface}`}>
+                {orbitImages[index] ? (
+                  <img src={orbitImages[index]} alt="" className="size-full object-cover" />
+                ) : surface === 'bg-white' && (
+                  <img src={logo} alt="" className="size-full object-cover" />
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="relative text-center">
+          <h1 id="hero-title" className="font-bold leading-[0.93] tracking-[-0.075em]">
+            Scape <em className="font-serif font-normal tracking-[-0.065em]">Mates</em>
+          </h1>
+          <p className="mt-4 text-sm font-medium text-stone-700 sm:text-base">
+            Pendidikan, pelatihan &amp; kewirausahaan
+          </p>
+        </div>
+      </div>
+      <div className={`${container} flex items-center justify-between gap-3 pb-5 text-sm font-medium`}>
+        <a className="inline-flex min-h-11 items-center gap-3 hover:underline" href="#tentang">
+          Tentang kami <span aria-hidden="true">↓</span>
+        </a>
+        <button
+          type="button"
+          className="flex min-h-11 cursor-pointer items-center gap-2 hover:underline motion-reduce:hidden"
+          onClick={() => setPaused(!paused)}
+        >
+          <span aria-hidden="true">{paused ? '▶' : 'Ⅱ'}</span>
+          {paused ? 'Lanjutkan' : 'Jeda animasi'}
+        </button>
+      </div>
+    </section>
+  )
+}
+
 export default function App() {
   return (
     <div id="beranda" className="wrap-anywhere bg-white text-stone-900">
@@ -251,28 +311,9 @@ export default function App() {
       <Header />
 
       <main id="konten">
-        <section aria-labelledby="hero-title" className="hero bg-brand-green text-white">
-          <div className={`${container} grid gap-8 py-9 sm:py-12 md:grid-cols-2 md:items-center lg:gap-16 lg:py-16`}>
-            <div>
-              <h1
-                id="hero-title"
-                lang="la"
-                className="font-serif text-[clamp(2.25rem,12vw,4rem)] leading-none tracking-tight md:text-[clamp(2.5rem,6vw,5.25rem)]"
-              >
-                Lorem ipsum<br />dolor sit amet.
-              </h1>
-              <p lang="la" className="mt-7 max-w-sm text-base leading-relaxed text-white/90 sm:text-lg">
-                {bodyCopy}
-              </p>
-              <a href="#tentang" className="mt-8 inline-flex min-h-12 items-center gap-5 bg-brand-orange px-5 text-sm font-semibold text-black motion-safe:transition-colors hover:bg-white">
-                Baca selengkapnya <span aria-hidden="true">↓</span>
-              </a>
-            </div>
-            <MediaPlaceholder className="aspect-video w-full bg-white/15 md:aspect-[4/5] lg:aspect-[5/4]" />
-          </div>
-        </section>
+        <OrbitHero />
 
-        <section id="tentang" aria-labelledby="about-title" className="bg-brand-paper">
+        <section id="tentang" aria-labelledby="about-title" className="bg-white">
           <div className={`${container} reveal grid gap-6 py-12 md:grid-cols-2 md:items-center lg:gap-16 lg:py-16`}>
             <h2 id="about-title" lang="la" className={`${heading} text-brand-green`}>Adipiscing elit.</h2>
             <p lang="la" className="max-w-prose text-base leading-relaxed text-stone-700 sm:text-lg">
