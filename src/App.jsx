@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import logo from './assets/scape-mates-logo.png'
 
 const container = 'mx-auto w-full max-w-7xl px-[clamp(1rem,5vw,3rem)]'
@@ -82,14 +82,13 @@ const collectionPages = [
 function BrandLink({ onClick }) {
   return (
     <a href="#beranda" onClick={onClick} className="inline-flex items-center gap-2 font-semibold tracking-tight sm:gap-3">
-      <span className="relative size-11 shrink-0 overflow-hidden rounded-sm bg-white">
-        <img
-          src={logo}
-          alt=""
-          width={1600}
-          height={1600}
-          className="absolute -top-[1.875rem] -left-[2.625rem] w-32 max-w-none"
-        />
+      <span className="brand-mark relative size-11 shrink-0" aria-hidden="true">
+        {['top', 'left', 'right'].map((part) => (
+          <span key={part} className={`brand-${part} absolute inset-0 overflow-hidden`}>
+            <img src={logo} alt="" width={1600} height={1600}
+              className="absolute -top-9 -left-[3.125rem] w-36 max-w-none" />
+          </span>
+        ))}
       </span>
       <span>Scape Mates</span>
     </a>
@@ -98,7 +97,18 @@ function BrandLink({ onClick }) {
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const menuButton = useRef(null)
+
+  useEffect(() => {
+    function updateHeader() {
+      setScrolled(window.scrollY > 24)
+    }
+
+    updateHeader()
+    window.addEventListener('scroll', updateHeader, { passive: true })
+    return () => window.removeEventListener('scroll', updateHeader)
+  }, [])
 
   function handleEscape(event) {
     if (event.key === 'Escape' && menuOpen) {
@@ -108,7 +118,10 @@ function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-10 border-b border-stone-200 bg-brand-paper" onKeyDown={handleEscape}>
+    <header
+      className={`glass-nav sticky top-0 z-10 ${scrolled ? 'is-floating' : ''}`}
+      onKeyDown={handleEscape}
+    >
       <div className={`${container} flex min-h-18 items-center justify-between gap-2`}>
         <BrandLink onClick={() => setMenuOpen(false)} />
         <button
@@ -124,7 +137,7 @@ function Header() {
         <nav
           id="main-nav"
           aria-label="Navigasi utama"
-          className={`${menuOpen ? 'block' : 'hidden'} absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem-1px)] overflow-y-auto overscroll-contain border-y border-stone-200 bg-brand-paper px-[5vw] md:static md:block md:max-h-none md:overflow-visible md:border-0 md:px-0`}
+          className={`${menuOpen ? 'block' : 'hidden'} absolute inset-x-0 top-full max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-b-2xl border-y border-stone-200 bg-brand-paper/95 px-[5vw] backdrop-blur-xl md:static md:block md:max-h-none md:overflow-visible md:border-0 md:bg-transparent md:px-0 md:backdrop-blur-none`}
         >
           <ul className="flex flex-col py-2 md:flex-row md:items-center md:gap-5 md:py-0 lg:gap-8">
             {navigation.map(({ href, label }) => (
@@ -132,7 +145,7 @@ function Header() {
                 <a
                   href={href}
                   onClick={() => setMenuOpen(false)}
-                  className="flex min-h-11 items-center text-sm font-medium hover:text-brand-green hover:underline hover:underline-offset-4"
+                  className="flex min-h-11 items-center text-sm font-medium hover:text-brand-green hover:underline hover:underline-offset-4 motion-safe:transition-colors"
                 >
                   {label}
                 </a>
@@ -187,7 +200,7 @@ function Collection() {
         </div>
         <ul id="collection-items" className="grid gap-5 sm:grid-cols-3">
           {collectionPages[page].map(({ title, surface }) => (
-            <li key={title} className="border-b border-stone-300 pb-4">
+            <li key={title} className="collection-item border-b border-stone-300 pb-4">
               <MediaPlaceholder className={`aspect-[4/3] sm:aspect-[4/5] ${surface}`} />
               <h3 lang="la" className="mt-4 font-serif text-2xl">{title}</h3>
             </li>
@@ -210,7 +223,7 @@ export default function App() {
       <Header />
 
       <main id="konten">
-        <section aria-labelledby="hero-title" className="bg-brand-green text-white">
+        <section aria-labelledby="hero-title" className="hero bg-brand-green text-white">
           <div className={`${container} grid gap-8 py-9 sm:py-12 md:grid-cols-2 md:items-center lg:gap-16 lg:py-16`}>
             <div>
               <h1
@@ -232,7 +245,7 @@ export default function App() {
         </section>
 
         <section id="tentang" aria-labelledby="about-title" className="bg-brand-paper">
-          <div className={`${container} grid gap-6 py-12 md:grid-cols-2 md:items-center lg:gap-16 lg:py-16`}>
+          <div className={`${container} reveal grid gap-6 py-12 md:grid-cols-2 md:items-center lg:gap-16 lg:py-16`}>
             <h2 id="about-title" lang="la" className={`${heading} text-brand-green`}>Adipiscing elit.</h2>
             <p lang="la" className="max-w-prose text-base leading-relaxed text-stone-700 sm:text-lg">
               {bodyCopy} {shortCopy}
@@ -244,7 +257,7 @@ export default function App() {
           <MediaPlaceholder className="aspect-[16/8] bg-brand-green/10 md:aspect-[16/5]" />
           <div className="grid gap-6 sm:grid-cols-2 sm:gap-8">
             {mediaStories.map(({ title, surface }) => (
-              <figure key={title}>
+              <figure key={title} className="reveal">
                 <MediaPlaceholder className={`aspect-video ${surface}`} />
                 <figcaption lang="la" className="mt-4 font-serif text-2xl text-brand-green sm:text-3xl">
                   {title}
@@ -258,7 +271,7 @@ export default function App() {
 
         <article id="artikel" aria-labelledby="article-title" className={`${container} grid gap-8 py-16 md:grid-cols-2 md:items-center lg:gap-16 lg:py-24`}>
           <MediaPlaceholder className="aspect-[5/4] bg-brand-orange/20" />
-          <div lang="la">
+          <div lang="la" className="reveal">
             <h2 id="article-title" className={`${heading} text-brand-green`}>Ut enim ad minim veniam.</h2>
             <p className="mt-6 max-w-prose leading-relaxed text-stone-700">{shortCopy}</p>
             <p className="mt-4 max-w-prose leading-relaxed text-stone-700">{bodyCopy}</p>
@@ -267,7 +280,7 @@ export default function App() {
 
         <section aria-labelledby="closing-title" className="bg-brand-green text-white">
           <div className={`${container} grid gap-8 py-12 md:grid-cols-2 md:items-center lg:gap-16 lg:py-16`}>
-            <div>
+            <div className="reveal">
               <h2 id="closing-title" lang="la" className={heading}>Magna aliqua.</h2>
               <p lang="la" className="mt-5 max-w-md leading-relaxed text-white/90">{shortCopy}</p>
               <a href="#koleksi" className="mt-7 inline-flex min-h-12 items-center gap-5 border border-white px-5 text-sm font-semibold motion-safe:transition-colors hover:bg-white hover:text-brand-green">
