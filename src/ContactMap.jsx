@@ -68,7 +68,7 @@ export default function ContactMap({ office }) {
         )}
       </svg>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/25 px-5 py-3 text-sm sm:px-8">
-        <a href="/provinces-license.txt" className="text-xs underline underline-offset-4">Data peta · Laravel Nusa</a>
+        <span className="text-xs text-white/80">Data peta · Laravel Nusa</span>
         {hasPin && !office.mapsUrl && (
           <a
             className="underline underline-offset-4"
