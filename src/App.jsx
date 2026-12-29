@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import logo from './assets/scape-mates-logo.png'
 import CursorTrail from './CursorTrail.jsx'
+import ContactMap from './ContactMap.jsx'
 
 const container = 'mx-auto w-full max-w-7xl px-[clamp(1rem,5vw,3rem)]'
 const heading = 'font-serif text-[clamp(2rem,5vw,3.75rem)] leading-tight tracking-tight text-balance'
@@ -18,8 +19,9 @@ const navigation = [
 const contact = {
   whatsapp: '', // Nomor dengan kode negara, misalnya 62 untuk Indonesia.
   email: '',
-  address: '',
-  mapsUrl: '',
+  address: 'Kota Padang, Sumatera Barat, Indonesia',
+  mapsUrl: 'https://maps.app.goo.gl/FMZyKV3PWnpKCaYH8',
+  coordinates: { latitude: -0.948041, longitude: 100.3630901 },
 }
 
 function ContactSection() {
@@ -48,7 +50,7 @@ function ContactSection() {
             </dd>
           </div>
           <div className="sm:col-span-2 lg:col-span-1">
-            <dt className="mb-2 font-semibold text-brand-green">Alamat kantor</dt>
+            <dt className="mb-2 font-semibold text-brand-green">Lokasi</dt>
             <dd>
               <p className="whitespace-pre-line">{contact.address || 'Jl. Lorem Ipsum No. XX, Dolor Sit Amet, Indonesia'}</p>
               {contact.mapsUrl && (
@@ -58,6 +60,7 @@ function ContactSection() {
           </div>
         </dl>
       </address>
+      <ContactMap office={contact} />
     </section>
   )
 }
