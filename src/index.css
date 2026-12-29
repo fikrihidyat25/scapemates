@@ -40,6 +40,13 @@
   }
 }
 
+@keyframes dismiss-intro {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 @keyframes assemble {
   from {
     opacity: 0;
@@ -97,8 +104,29 @@
         background-color 360ms ease, box-shadow 360ms ease;
     }
 
-    header .brand-mark > span {
-      animation: assemble 750ms cubic-bezier(.2, .8, .25, 1) backwards;
+    .logo-intro {
+      animation: dismiss-intro 320ms ease-in-out 900ms forwards;
+    }
+
+    .logo-intro .brand-mark {
+      scale: 2.25;
+    }
+
+    .logo-intro .brand-mark > span {
+      animation: assemble 560ms cubic-bezier(.22, .75, .3, 1) backwards;
+    }
+
+    .logo-intro .brand-right {
+      animation-delay: 80ms;
+    }
+
+    .logo-intro .brand-top {
+      animation-delay: 160ms;
+    }
+
+    #beranda:focus-within .logo-intro {
+      visibility: hidden;
+      pointer-events: none;
     }
 
     .brand-mark > span {

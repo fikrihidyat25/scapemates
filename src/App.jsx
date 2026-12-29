@@ -79,17 +79,44 @@ const collectionPages = [
   ],
 ]
 
+function BrandMark() {
+  return (
+    <span className="brand-mark relative block size-11 shrink-0" aria-hidden="true">
+      {['top', 'left', 'right'].map((part) => (
+        <span key={part} className={`brand-${part} absolute inset-0 overflow-hidden`}>
+          <img src={logo} alt="" width={1600} height={1600}
+            className="absolute -top-9 -left-[3.125rem] w-36 max-w-none" />
+        </span>
+      ))}
+    </span>
+  )
+}
+
+function LogoIntro() {
+  const [visible, setVisible] = useState(
+    () => window.matchMedia('(prefers-reduced-motion: no-preference)').matches,
+  )
+
+  if (!visible) return null
+
+  return (
+    <div
+      aria-hidden="true"
+      className="logo-intro fixed inset-0 z-30 grid place-items-center bg-brand-paper motion-reduce:hidden"
+      onClick={() => setVisible(false)}
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget) setVisible(false)
+      }}
+    >
+      <BrandMark />
+    </div>
+  )
+}
+
 function BrandLink({ onClick }) {
   return (
     <a href="#beranda" onClick={onClick} className="inline-flex items-center gap-2 font-semibold tracking-tight sm:gap-3">
-      <span className="brand-mark relative size-11 shrink-0" aria-hidden="true">
-        {['top', 'left', 'right'].map((part) => (
-          <span key={part} className={`brand-${part} absolute inset-0 overflow-hidden`}>
-            <img src={logo} alt="" width={1600} height={1600}
-              className="absolute -top-9 -left-[3.125rem] w-36 max-w-none" />
-          </span>
-        ))}
-      </span>
+      <BrandMark />
       <span>Scape Mates</span>
     </a>
   )
@@ -214,6 +241,7 @@ function Collection() {
 export default function App() {
   return (
     <div id="beranda" className="wrap-anywhere bg-white text-stone-900">
+      <LogoIntro />
       <a
         href="#konten"
         className="sr-only z-20 bg-white px-4 py-3 text-brand-green focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
