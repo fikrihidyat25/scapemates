@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import logo from './assets/scape-mates-logo.png'
+import CursorTrail from './CursorTrail.jsx'
 
 const container = 'mx-auto w-full max-w-7xl px-[clamp(1rem,5vw,3rem)]'
 const heading = 'font-serif text-[clamp(2rem,5vw,3.75rem)] leading-tight tracking-tight text-balance'
@@ -189,9 +190,54 @@ function MediaPlaceholder({ className }) {
   return <div aria-hidden="true" className={className} />
 }
 
+const programs = ['Pendidikan', 'Pelatihan', 'Kewirausahaan']
+
+function ProgramExplorer() {
+  const [active, setActive] = useState(0)
+
+  return (
+    <div className="programs grid items-center gap-6 py-8 md:grid-cols-2" data-program={active}>
+      <div aria-hidden="true" className="program-motion">
+        {Array.from({ length: 12 }, (_, index) => (
+          <span key={index} style={{ '--step': index }} />
+        ))}
+      </div>
+      <div className="text-center md:text-left">
+        {programs.map((name, index) => (
+          <button
+            key={name}
+            type="button"
+            aria-pressed={index === active}
+            onPointerEnter={(event) => {
+              if (event.pointerType === 'mouse') setActive(index)
+            }}
+            onFocus={() => setActive(index)}
+            onClick={() => setActive(index)}
+            className="block w-full cursor-pointer py-3 text-[clamp(1.75rem,4vw,3.5rem)] leading-tight tracking-tight text-stone-800 aria-pressed:text-brand-green md:text-left"
+          >
+            {name}
+          </button>
+        ))}
+        <p lang="la" className="mt-5 max-w-prose text-stone-700">
+          {[bodyCopy, shortCopy, 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.'][active]}
+        </p>
+      </div>
+    </div>
+  )
+}
+
 function Collection() {
   const [page, setPage] = useState(0)
+  const dragStart = useRef(null)
   const lastPage = collectionPages.length - 1
+
+  function finishDrag(event) {
+    if (dragStart.current === null) return
+    const distance = dragStart.current - event.clientX
+    dragStart.current = null
+    if (Math.abs(distance) < 45) return
+    setPage(Math.max(0, Math.min(lastPage, page + Math.sign(distance))))
+  }
   const controlClass = 'grid size-11 cursor-pointer place-items-center rounded-full border border-brand-green text-xl text-brand-green motion-safe:transition-colors enabled:hover:bg-brand-green enabled:hover:text-white disabled:cursor-default disabled:opacity-40'
 
   return (
@@ -225,11 +271,25 @@ function Collection() {
             </button>
           </div>
         </div>
-        <ul id="collection-items" className="grid gap-5 sm:grid-cols-3">
-          {collectionPages[page].map(({ title, surface }) => (
+        <ul
+          id="collection-items"
+          className="grid cursor-grab touch-pan-y gap-5 select-none active:cursor-grabbing sm:grid-cols-3"
+          onPointerDown={(event) => {
+            if (!event.isPrimary || event.button !== 0 || event.target.closest('a')) return
+            dragStart.current = event.clientX
+            event.currentTarget.setPointerCapture(event.pointerId)
+          }}
+          onPointerCancel={() => { dragStart.current = null }}
+          onPointerUp={finishDrag}
+        >
+          {collectionPages[page].map(({ title, surface }, index) => (
             <li key={title} className="collection-item border-b border-stone-300 pb-4">
-              <MediaPlaceholder className={`aspect-[4/3] sm:aspect-[4/5] ${surface}`} />
-              <h3 lang="la" className="mt-4 font-serif text-2xl">{title}</h3>
+              <div className={`collection-cover aspect-[4/3] sm:aspect-[4/5] ${surface}`}>
+                <ActivityImage index={page * collectionPages[0].length + index} />
+              </div>
+              <h3 lang="la" className="mt-4 font-serif text-2xl">
+                <a href={`#kegiatan-${page * collectionPages[0].length + index + 1}`} className="hover:underline">{title} ↗</a>
+              </h3>
             </li>
           ))}
         </ul>
@@ -249,27 +309,103 @@ const orbitSurfaces = [
   'bg-white', 'bg-brand-red/35',
 ]
 
+const activities = [
+  ...collectionPages.flat(),
+  ...mediaStories,
+  { title: 'Adipiscing elit' },
+  { title: 'Ut enim ad minim veniam' },
+]
+
+function ActivityImage({ index }) {
+  const image = orbitImages[index] || (orbitSurfaces[index] === 'bg-white' ? logo : null)
+  return image ? <img src={image} alt="" draggable={false} className="size-full object-cover" /> : null
+}
+
+function ActivityDetail() {
+  const dialog = useRef(null)
+  const [index, setIndex] = useState(-1)
+
+  useEffect(() => {
+    function syncDetail() {
+      const match = location.hash.match(/^#kegiatan-(\d+)$/)
+      const selected = match ? Number(match[1]) - 1 : -1
+      if (activities[selected]) {
+        setIndex(selected)
+        dialog.current.showModal()
+        dialog.current.scrollTop = 0
+      } else {
+        dialog.current.close()
+      }
+    }
+
+    syncDetail()
+    window.addEventListener('hashchange', syncDetail)
+    return () => window.removeEventListener('hashchange', syncDetail)
+  }, [])
+
+  function closeDetail() {
+    history.replaceState(history.state, '', location.pathname + location.search)
+    dialog.current.close()
+  }
+
+  return (
+    <dialog
+      ref={dialog}
+      aria-labelledby="activity-title"
+      className="activity-detail fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-brand-paper text-stone-900"
+      onCancel={closeDetail}
+    >
+      <div className={`${container} py-6`}>
+        <button type="button" className="min-h-11 cursor-pointer text-brand-green hover:underline" onClick={closeDetail}>
+          ← Kembali
+        </button>
+        {activities[index] && (
+          <article className="py-10">
+            <h2 id="activity-title" lang="la" className={`${heading} mb-10 text-center text-brand-green`}>
+              {activities[index].title}
+            </h2>
+            <div className={`aspect-video ${orbitSurfaces[index]}`}><ActivityImage index={index} /></div>
+            <p lang="la" className="mx-auto mt-8 max-w-prose text-lg leading-relaxed">{bodyCopy} {shortCopy}</p>
+          </article>
+        )}
+      </div>
+    </dialog>
+  )
+}
+
 function OrbitHero() {
-  const [paused, setPaused] = useState(false)
+  const orbitRef = useRef(null)
+
+  function shiftOrbit(event) {
+    if (event.pointerType === 'touch') return
+    const bounds = event.currentTarget.getBoundingClientRect()
+    const x = (event.clientX - bounds.left) / bounds.width - 0.5
+    const y = (event.clientY - bounds.top) / bounds.height - 0.5
+    orbitRef.current.style.setProperty('--drift', `${x * 2}cqw ${y * 2}cqh`)
+  }
 
   return (
     <section aria-labelledby="hero-title" className="hero relative isolate bg-brand-paper text-brand-green">
-      <div className="orbit-stage mx-auto grid place-items-center">
-        <div className="orbit" aria-hidden="true" data-paused={paused}>
+      <CursorTrail />
+      <div
+        className="orbit-stage mx-auto grid place-items-center"
+        onPointerMove={shiftOrbit}
+        onPointerLeave={() => orbitRef.current.style.removeProperty('--drift')}
+      >
+        <div ref={orbitRef} className="orbit">
           {orbitSurfaces.map((surface, index) => (
-            <div
+            <a
               key={index}
+              href={`#kegiatan-${index + 1}`}
+              aria-label={`Lihat kegiatan ${activities[index].title}`}
               className="orbit-photo"
               style={{ '--index': index }}
             >
               <div className={`size-full ${surface}`}>
-                {orbitImages[index] ? (
-                  <img src={orbitImages[index]} alt="" className="size-full object-cover" />
-                ) : surface === 'bg-white' && (
-                  <img src={logo} alt="" className="size-full object-cover" />
-                )}
+                <ActivityImage index={index} />
+                <span className="orbit-caption">{activities[index].title}</span>
               </div>
-            </div>
+            </a>
           ))}
         </div>
         <div className="relative text-center">
@@ -281,18 +417,10 @@ function OrbitHero() {
           </p>
         </div>
       </div>
-      <div className={`${container} flex items-center justify-between gap-3 pb-5 text-sm font-medium`}>
+      <div className={`${container} pb-5 text-sm font-medium`}>
         <a className="inline-flex min-h-11 items-center gap-3 hover:underline" href="#tentang">
           Tentang kami <span aria-hidden="true">↓</span>
         </a>
-        <button
-          type="button"
-          className="flex min-h-11 cursor-pointer items-center gap-2 hover:underline motion-reduce:hidden"
-          onClick={() => setPaused(!paused)}
-        >
-          <span aria-hidden="true">{paused ? '▶' : 'Ⅱ'}</span>
-          {paused ? 'Lanjutkan' : 'Jeda animasi'}
-        </button>
       </div>
     </section>
   )
@@ -302,6 +430,7 @@ export default function App() {
   return (
     <div id="beranda" className="wrap-anywhere bg-white text-stone-900">
       <LogoIntro />
+      <ActivityDetail />
       <a
         href="#konten"
         className="sr-only z-20 bg-white px-4 py-3 text-brand-green focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -323,7 +452,7 @@ export default function App() {
         </section>
 
         <div className={`${container} space-y-10 py-14 lg:space-y-14 lg:py-20`}>
-          <MediaPlaceholder className="aspect-[16/8] bg-brand-green/10 md:aspect-[16/5]" />
+          <ProgramExplorer />
           <div className="grid gap-6 sm:grid-cols-2 sm:gap-8">
             {mediaStories.map(({ title, surface }) => (
               <figure key={title} className="reveal">
@@ -339,7 +468,7 @@ export default function App() {
         <Collection />
 
         <article id="artikel" aria-labelledby="article-title" className={`${container} grid gap-8 py-16 md:grid-cols-2 md:items-center lg:gap-16 lg:py-24`}>
-          <MediaPlaceholder className="aspect-[5/4] bg-brand-orange/20" />
+          <MediaPlaceholder className="media-reveal aspect-[5/4] bg-brand-orange/20" />
           <div lang="la" className="reveal">
             <h2 id="article-title" className={`${heading} text-brand-green`}>Ut enim ad minim veniam.</h2>
             <p className="mt-6 max-w-prose leading-relaxed text-stone-700">{shortCopy}</p>
@@ -356,13 +485,18 @@ export default function App() {
                 Lihat koleksi <span aria-hidden="true">↑</span>
               </a>
             </div>
-            <MediaPlaceholder className="aspect-video bg-white/15" />
+            <div className="closing-motion grid aspect-video place-items-center" aria-hidden="true">
+              <span>Scape Mates</span>
+            </div>
           </div>
         </section>
         <ContactSection />
       </main>
 
       <footer className="bg-brand-paper">
+        <div aria-hidden="true" className="reveal pt-10 text-center text-[16vw] leading-none font-bold tracking-[-0.08em] text-brand-green">
+          Scape <em className="font-serif font-normal">Mates</em>
+        </div>
         <div className={`${container} grid gap-6 py-10 md:grid-cols-2 md:gap-12`}>
           <div>
             <BrandLink />

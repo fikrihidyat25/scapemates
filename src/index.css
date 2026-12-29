@@ -26,8 +26,31 @@
 
 @keyframes orbit {
   to {
-    offset-distance: calc(var(--start) + 100%);
+    offset-distance: 100%;
   }
+}
+
+@keyframes orbit-depth {
+  0%, 100% { transform: scale(1.07); }
+  16% { transform: scale(1.17); }
+  66% { transform: scale(.72); }
+}
+
+@keyframes turn {
+  to { rotate: 1turn; }
+}
+
+@keyframes slide-collection {
+  from { opacity: 0; transform: perspective(900px) translateX(8%) rotateY(-16deg); }
+}
+
+@keyframes drift-dots {
+  to { background-position: 28px 14px; }
+}
+
+@keyframes open-media {
+  from { clip-path: inset(8% 12% round 1.5rem); }
+  to { clip-path: inset(0 round 0); }
 }
 
 @keyframes rise {
@@ -65,6 +88,71 @@
 }
 
 @layer components {
+  html:has(.activity-detail[open]) {
+    overflow: hidden;
+  }
+
+  .orbit-caption {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    padding-top: .35rem;
+    font-size: clamp(.625rem, 1cqw, .9rem);
+    font-weight: 600;
+    line-height: 1.1;
+    opacity: 0;
+  }
+
+  .orbit-photo:is(:hover, :focus-visible) {
+    z-index: 1;
+  }
+
+  .orbit-photo:is(:hover, :focus-visible) .orbit-caption {
+    opacity: 1;
+  }
+
+  .program-motion {
+    display: grid;
+    place-items: center;
+    width: clamp(10rem, 24vw, 19rem);
+    aspect-ratio: 1;
+    margin: auto;
+    color: var(--color-brand-green);
+  }
+
+  .program-motion span {
+    grid-area: 1 / 1;
+    width: 95%;
+    height: 42%;
+    border: 1.5px solid;
+    border-radius: 50%;
+    rotate: calc(var(--step) * 15deg);
+  }
+
+  .programs[data-program="1"] .program-motion span {
+    color: var(--color-brand-orange);
+    border-radius: 24%;
+    rotate: calc(var(--step) * 6deg);
+    height: 65%;
+  }
+
+  .programs[data-program="2"] .program-motion span {
+    color: var(--color-brand-red);
+    border-radius: 50% 12% 50% 12%;
+    width: 66%;
+    height: 66%;
+  }
+
+  .closing-motion span {
+    font-size: clamp(2.25rem, 6.5vw, 6rem);
+    font-weight: 800;
+    letter-spacing: -.07em;
+    background: radial-gradient(circle, white 1px, transparent 1.5px) 0 0 / 4px 4px;
+    background-clip: text;
+    color: transparent;
+  }
+
   .orbit-stage {
     position: relative;
     max-width: 100rem;
@@ -77,17 +165,18 @@
   }
 
   .orbit {
+    --period: 55s;
     position: absolute;
     inset: 0;
   }
 
   .orbit-photo {
-    --start: calc(var(--index) * 10% + 3%);
+    --phase: calc(var(--index) * .1 + .03);
     position: absolute;
     width: min(11cqw, 22cqh);
     aspect-ratio: 1.45;
     offset-path: ellipse(40% 35% at center);
-    offset-distance: var(--start);
+    offset-distance: calc(var(--phase) * 100%);
     offset-rotate: 0deg;
   }
 
@@ -121,7 +210,7 @@
     }
 
     .orbit-photo {
-      --start: calc(var(--index) * 12.5% + 4%);
+      --phase: calc(var(--index) * .125 + .04);
       width: min(18cqw, 14cqh);
       offset-path: ellipse(39% 39% at center);
     }
@@ -171,6 +260,39 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .activity-detail[open] {
+      animation: uncover 400ms ease-out;
+    }
+
+    .program-motion {
+      animation: turn 36s linear infinite;
+    }
+
+    .program-motion span {
+      transition: rotate 650ms ease, width 600ms ease, height 600ms ease,
+        border-radius 650ms ease, color 300ms ease;
+    }
+
+    .programs button {
+      transition: translate 300ms ease, color 250ms ease;
+    }
+
+    .programs button[aria-pressed="true"] {
+      translate: 0.35em;
+    }
+
+    .closing-motion span {
+      animation: drift-dots 6s linear infinite;
+    }
+
+    .orbit-caption {
+      transition: opacity 180ms ease;
+    }
+
+    .collection-cover {
+      animation: slide-collection 550ms ease-out;
+    }
+
     .glass-nav {
       transition: margin 360ms ease, translate 360ms ease, border-radius 360ms ease,
         background-color 360ms ease, box-shadow 360ms ease;
@@ -211,7 +333,7 @@
 
     .hero h1,
     .hero p,
-    .hero a,
+    .hero a[href="#tentang"],
     .collection-item {
       animation: rise 550ms cubic-bezier(.2, .75, .25, 1) backwards;
     }
@@ -221,17 +343,50 @@
       animation-delay: 90ms;
     }
 
-    .hero a,
+    .hero a[href="#tentang"],
     .collection-item:nth-child(3) {
       animation-delay: 180ms;
     }
 
-    .orbit-photo {
-      animation: orbit 55s linear infinite;
+    .orbit-photo,
+    .orbit-photo > div {
+      animation: orbit var(--period) linear infinite;
+      animation-delay: calc(-1 * var(--phase) * var(--period));
     }
 
-    .orbit[data-paused="true"] .orbit-photo {
+    .orbit-photo {
+      offset-distance: 0%;
+    }
+
+    .orbit:focus-within .orbit-photo,
+    .orbit:focus-within .orbit-photo > div,
+    html:has(.activity-detail[open]) .orbit-photo,
+    html:has(.activity-detail[open]) .orbit-photo > div {
       animation-play-state: paused;
+    }
+
+    .orbit-photo > div {
+      animation-name: orbit-depth;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      @container (aspect-ratio >= 1) {
+        .orbit-photo > div {
+          translate: var(--drift, 0px 0px);
+          transition: translate 550ms ease-out, scale 350ms ease, rotate 350ms ease;
+        }
+
+        .orbit-photo:hover > div {
+          rotate: 0deg;
+          scale: 1.12;
+        }
+      }
+    }
+
+    @container (aspect-ratio < 1) {
+      .orbit-photo > div {
+        animation-name: none;
+      }
     }
 
     main a > span[aria-hidden] {
@@ -253,6 +408,12 @@
     }
 
     @supports (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
+      .media-reveal {
+        animation: open-media linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 75%;
+      }
+
       .reveal,
       #kontak address,
       #collection-items {
